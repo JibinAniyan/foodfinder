@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> Food Finder</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" />
+</head>
+<body class="bg-black text-white">
+
+  <div class="container py-5 d-flex flex-column align-items-center">
+    <h1 class="mb-4 text-center">FOOD FINDER</h1>
+
+    <!-- Input and button -->
+    <div class="input-group mb-4 w-50">
+      <input id="mealInput" type="text" class="form-control" placeholder="Enter meala name">
+      <button class="btn btn-danger" onclick="searchMeal()"><i class="fa-solid fa-magnifying-glass"></i></button>
+    </div>
+
+    <!-- Result -->
+    <div class="row justify-content-center w-100" id="mealResults">
+      <!-- Single meal card will appear here -->
+    </div>
+  </div>
+
+  <script>
+    async function searchMeal() {
+      const query = document.getElementById("mealInput").value.trim();
+      const resultsContainer = document.getElementById("mealResults");
+      resultsContainer.innerHTML = "";
+
+      if (!query) {
+        alert("Please enter a meal name");
+        return;
+      }
+
+      try {
+        const response = await fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${query}`);
+        const data = await response.json();
+        const meal = data.meals ? data.meals[0] : null;
+
+        if (!meal) {
+          alert("No meals found. Try another name.");
+          return;
+        }
+
+        // Show only the first meal
+        const card = `
+          <div class="col-md-6 mb-4 d-flex justify-content-center">
+            <div class="card bg-secondary text-white text-center" style="width: 22rem;">
+              <img src="${meal.strMealThumb}" class="card-img-top" alt="${meal.strMeal}">
+              <div class="card-body">
+                <h5 class="card-title">${meal.strMeal}</h5>
+                <p class="card-text"><strong>Category:</strong> ${meal.strCategory}</p>
+                <p class="card-text"><strong>Area:</strong> ${meal.strArea}</p>
+              </div>
+            </div>
+          </div>
+        `;
+
+        resultsContainer.innerHTML = card;
+
+      } catch (error) {
+        console.error(error);
+        alert("Error fetching data. Please try again later.");
+      }
+    }
+  </script>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
